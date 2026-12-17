@@ -284,26 +284,60 @@ shared Learn IoT broker, not the local `tele/` tree. The group device account
 cannot subscribe to `cmd/*`; use USB to flash. No server changes or custom
 Telegraf profile are needed.
 
-1. Extract **your group's** ZIP from [Student setup](https://learn-iot.unloquer.org/start)
-   outside this repository. Use the physical device `p01` unless assigned another
-   node. Do not use a simulator's identity or share one identity across boards.
-2. In this repository, replace `g05` and the path below. Enter the SSID and
-   password for a 2.4 GHz network that allows NTP and outbound TCP 8883.
-3. Build, flash, and monitor at 115200 baud:
+Extract **your group's** ZIP from [Student setup](https://learn-iot.unloquer.org/start)
+outside this repository. Use a 2.4 GHz network that allows NTP and outbound
+TCP 8883. The examples use group `g05` and physical node `p01`. Use your
+assigned IDs, not a simulator's login. Give each board its own device identity.
+
+Choose **one** method below. Both create `src/campus/secrets.local.h`, which
+Git ignores. Never share the header, setup packet or configured firmware binary.
+
+### Option A — Generate the header from `access.json`
+
+From the firmware repository root, adjust the group, node and packet path:
 
 ```sh
 python3 tools/configure_campus.py --group g05 --node p01 ~/Downloads/learn-iot-g05/access.json
+```
+
+Enter your Wi-Fi network name and password when prompted. The tool checks
+the group, device username, topic and TLS endpoint, then **replaces** the
+header with the selected device credentials and Wi-Fi settings. It runs on
+your workstation, not on the ESP32.
+
+### Option B — Write the header manually (no Python)
+
+Open `access.json` and find `mqtt.devices.p01` (or your assigned node).
+Create `src/campus/secrets.local.h` with these six settings:
+
+```cpp
+#pragma once
+
+static constexpr char WIFI_SSID[] = "YOUR_WIFI_NAME";
+static constexpr char WIFI_PASSWORD[] = "YOUR_WIFI_PASSWORD";
+static constexpr char NODE_ID[] = "p01";
+static constexpr char DEVICE_USER[] = "g05-p01";
+static constexpr char DEVICE_PASSWORD[] = "YOUR_MQTT_DEVICE_PASSWORD";
+static constexpr char TELEMETRY_TOPIC[] = "campus/g05/p01/telemetry";
+```
+
+Use the device entry's **key** (`p01`) for `NODE_ID`. Copy its `username`,
+`password` and `telemetry_topic` into `DEVICE_USER`, `DEVICE_PASSWORD` and
+`TELEMETRY_TOPIC` respectively. Do not use your dashboard password or SSH
+passphrase. In C++ strings, write `\"` for a literal quote and `\\` for a
+literal backslash. The firmware already sets `learn-iot.unloquer.org:8883`.
+
+### Build, flash and verify (both methods)
+
+```sh
 pio run -e campus
 pio run -e campus -t upload
 pio device monitor -e campus
 ```
 
-The tool checks group, topic, username and TLS endpoint before replacing the
-private `src/campus/secrets.local.h`. It copies only the chosen device login
-and Wi-Fi settings, not dashboard or SSH credentials. Never share this header,
-the packet or a configured firmware binary. A clean build without the header
-runs the sensor self-test but stays offline. Rerun setup and reflash after
-device credential rotation.
+The serial monitor runs at 115200 baud. Without the header the board runs
+its sensor self-test but stays offline. If credentials change, update the
+header using either method, then rebuild and flash again.
 
 | Channel | Wiring at ESP32 | Variable | Unit |
 |---|---|---|---|
