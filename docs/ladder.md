@@ -40,8 +40,8 @@ tools/build-all-tags.sh
 | 14 | `v1.0-ota` | RSA-2048 signing, `cmd/ota`, verify, rollback | | S12 capstone |
 | 15 | `v1.1-campus` | `pio run -e campus`: MQTT/TLS, five physical series, UTC window ends | all four + Wi-Fi | Module 3 |
 
-For the SenPork IP Box use the updated `campus` build on `main`, not the
-original `v1.1-campus` tag. UART1 receives PMS7003 frames on GPIO 14 only.
+For the SenPork IP Box, check out `v1.1-campus` and run `pio run -e campus`.
+UART1 receives PMS7003 frames on GPIO 14 with TX disabled.
 
 ## Session contract
 
