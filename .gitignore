@@ -4,6 +4,9 @@ compile_commands.json
 
 # Local overrides: never commit real credentials or private keys.
 secrets.local.h
+access.json
+learn-iot-*.zip
+id_ed25519
 *.pem
 *.der
 tools/keys/

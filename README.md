@@ -10,6 +10,9 @@ Board: TTGO T7 V1.4 Mini32 (`ttgo-t7-v14-mini32`), Arduino framework, 4 MB flash
 
 ## Quick start
 
+**Module 3:** use the [campus target](#stage-15--v11-campus) to send physical
+readings to Learn IoT. The commands below still select the Module 2 OTA target.
+
 ```bash
 pio run -e ttgo-t7-v14-mini32                        # build
 pio run -e ttgo-t7-v14-mini32 --target upload        # flash
@@ -273,6 +276,66 @@ Acceptance:
 - the private key never enters git.
 
 `docs/parity.md` lists every deliberate difference from the production tree.
+
+## Stage 15 — `v1.1-campus`
+
+Same TTGO and HAL, different application. The `campus` target publishes to the
+shared Learn IoT broker, not the local `tele/` tree. The group device account
+cannot subscribe to `cmd/*`; use USB to flash. No server changes or custom
+Telegraf profile are needed.
+
+1. Extract **your group's** ZIP from [Student setup](https://learn-iot.unloquer.org/start)
+   outside this repository. Use the physical device `p01` unless assigned another
+   node. Do not use a simulator's identity or share one identity across boards.
+2. In this repository, replace `g05` and the path below. Enter the SSID and
+   password for a 2.4 GHz network that allows NTP and outbound TCP 8883.
+3. Build, flash, and monitor at 115200 baud:
+
+```sh
+python3 tools/configure_campus.py --group g05 --node p01 ~/Downloads/learn-iot-g05/access.json
+pio run -e campus
+pio run -e campus -t upload
+pio device monitor -e campus
+```
+
+The tool checks group, topic, username and TLS endpoint before replacing the
+private `src/campus/secrets.local.h`. It copies only the chosen device login
+and Wi-Fi settings, not dashboard or SSH credentials. Never share this header,
+the packet or a configured firmware binary. A clean build without the header
+runs the sensor self-test but stays offline. Rerun setup and reflash after
+device credential rotation.
+
+| Channel | Wiring at ESP32 | Variable | Unit |
+|---|---|---|---|
+| SHT4x or DHT22/DHT11 | SDA 13/SCL 22 or data 13 | `temperature`, `humidity` | `degC`, `%RH` |
+| MH-Z19 or SenseAir S8 | RX 16/TX 17 | `co2` | `ppm` |
+| PMS7003 | RX 34/TX 14 | `pm25` | `ug/m3` |
+| MAX9814 | ADC 35 | `sound_peak_to_peak` | `adc_counts` (not dB) |
+
+The ESP32 samples about every 2.5 seconds. Every 15 seconds it closes a window
+and publishes **one non-retained QoS 1 message per valid mean** to
+`campus/g05/p01/telemetry` in this example. `measured_at` is the UTC window
+end, not broker arrival. `boot_id` changes on boot and `seq` advances per
+reading. Failed reads are omitted, not reported as zero; a floating microphone
+input can still produce counts. Windows without synchronized time are discarded.
+ESP-MQTT uses the ESP32 certificate bundle to verify `learn-iot.unloquer.org:8883`.
+New readings are dropped while disconnected or backlogged; there is no durable queue.
+
+**Verify:** look for `MQTT/TLS connected`, `queued` and `PUBACK` in serial.
+A broker acknowledgement alone does not prove ingestion. In your group's
+[InfluxDB](https://learn-iot.unloquer.org/influx) Data Explorer, run:
+
+```flux
+from(bucket: "telemetry")
+  |> range(start: -5m)
+  |> filter(fn: (r) => r._measurement == "telemetry" and r._field == "value"
+    and r.node_id == "p01" and r.source == "physical")
+  |> last()
+```
+
+Expect five series on a fully populated board. If none appear, check the
+group and node, NTP sync and TLS connection in that order. With Wi-Fi off,
+the sampler should keep running; reconnect and check for new UTC windows.
 
 
 

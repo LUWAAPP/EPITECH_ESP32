@@ -1,6 +1,6 @@
 # Firmware ladder — tag map
 
-15 annotated tags. Each tag is a working tree that compiles, with exactly one new
+16 stages. Each tag is a working tree that compiles, with exactly one new
 idea and one observable acceptance test. Libraries appear in `platformio.ini`
 only when the tag needs them.
 
@@ -38,6 +38,7 @@ tools/build-all-tags.sh
 | 12 | `v0.12-commands` | four `cmd/*` handlers (six by v1.0), NVS runtime config | | S11 |
 | 13 | `v0.13-reliability` | NTP `t`, LWT, watchdog, frozen-value flag | | S11/S12 |
 | 14 | `v1.0-ota` | RSA-2048 signing, `cmd/ota`, verify, rollback | | S12 capstone |
+| 15 | `v1.1-campus` | `pio run -e campus`: MQTT/TLS, five physical series, UTC window ends | all four + Wi-Fi | Module 3 |
 
 ## Session contract
 
@@ -55,6 +56,7 @@ the review material.
 
 ## Deliberate exclusions
 
-The ladder implements the device, not the fleet infrastructure. Out of scope, and
-left as student work: store-and-forward queue, TLS 8883 with per-device
-credentials, and defence of the reboot-after-three-failures policy.
+The ladder implements the device, not the fleet infrastructure. Durable
+store-and-forward and the reboot-after-three-failures policy are student work.
+The [campus target](../README.md#stage-15--v11-campus) uses per-device credentials
+and TLS instead of the Module 2 command and OTA channels.

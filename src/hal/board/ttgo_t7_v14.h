@@ -17,8 +17,9 @@ struct BoardPins {
     static const int I2C_SDA = 13;
     static const int I2C_SCL = 22;
     static const int ADC_SOUND = 35;
-    static const int PM_TX = 34;
-    static const int PM_RX = 14;
-    static const int CO2_TX = 16;
-    static const int CO2_RX = 17;
+    // Directions are from the ESP32's perspective, not the sensor's.
+    static const int PM_RX = 34;
+    static const int PM_TX = 14;
+    static const int CO2_RX = 16;
+    static const int CO2_TX = 17;
 };

@@ -1,6 +1,6 @@
 # v1.0 parity with `SenPork_firmware` @ `improve-mqtt`
 
-The final tag is the production device, cleaned up for teaching. Every module
+The `v1.0-ota` tag is the production device, cleaned up for teaching. Every module
 below exists in both trees with the same responsibility and the same file name.
 
 ## File map
@@ -51,6 +51,6 @@ below exists in both trees with the same responsibility and the same file name.
 ## Not implemented (module scope ends here)
 
 - Store-and-forward queue and replay after outage.
-- TLS 8883 with per-device credentials (Module 3).
+- TLS 8883 with per-device credentials (added separately in `v1.1-campus`).
 - Persistence, EMQX, dashboards (Module 3).
 - `analyze_size.py` pre-build size report.

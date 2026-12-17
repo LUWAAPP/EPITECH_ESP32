@@ -4,7 +4,8 @@
 set -uo pipefail
 
 ROOT=$(git rev-parse --show-toplevel)
-ENV=${1:-ttgo-t7-v14-mini32}
+args=()
+if [[ -n ${1:-} ]]; then args=(-e "$1"); fi
 shift || true
 TAGS=${*:-$(git tag --sort=creatordate)}
 WORK=$(mktemp -d)
@@ -19,7 +20,7 @@ for tag in $TAGS; do
         status=1
         continue
     fi
-    if (cd "$dir" && pio run -e "$ENV" >"$WORK/$tag.log" 2>&1); then
+    if (cd "$dir" && pio run "${args[@]}" >"$WORK/$tag.log" 2>&1); then
         echo OK
     else
         echo "FAIL (see $WORK/$tag.log)"

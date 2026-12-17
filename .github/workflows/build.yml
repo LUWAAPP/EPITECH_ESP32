@@ -31,4 +31,4 @@ jobs:
           python-version: '3.x'
       - run: pip install platformio
       - run: git checkout "${{ matrix.tag }}"
-      - run: pio run -e ttgo-t7-v14-mini32
+      - run: pio run

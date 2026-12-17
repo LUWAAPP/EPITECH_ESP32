@@ -5,7 +5,7 @@
 bool MHZ19Sensor::init(int rxPin, int txPin, HardwareSerial& serial) {
     try {
         serialPort = &serial;
-        serialPort->begin(9600);
+        serialPort->begin(9600, SERIAL_8N1, rxPin, txPin);
         
         mhz19.begin(*serialPort);
         mhz19.autoCalibration();
@@ -83,7 +83,7 @@ void MHZ19Sensor::calibrate() {
 bool SenseAirS8Sensor::init(int rxPin, int txPin, HardwareSerial& serial) {
     try {
         serialPort = &serial;
-        serialPort->begin(9600);
+        serialPort->begin(9600, SERIAL_8N1, rxPin, txPin);
         
         s8 = new S8_UART(*serialPort);
         
