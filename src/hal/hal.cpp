@@ -35,9 +35,7 @@ bool HAL::init() {
         LOG_I("CO2 sensor initialized successfully, verification will occur in 30 seconds");
     }
     
-    // Initialize PM sensor with retries
     if (!initPMSensor(BoardPins::PM_RX, BoardPins::PM_TX)) {
-        LOG_E("Failed to initialize PM sensor!");
         success = false;
     }
     
@@ -58,7 +56,8 @@ bool HAL::init() {
 
 // This method should be called regularly in the main loop
 void HAL::update() {
-    // Remove excessive logging that could flood the serial console
+    if (pmUartReady) pmSensorInitialized = pmSensor.poll();
+
     if (co2SensorInitialized && !co2SensorVerified) {
         // Log only once during startup, not continuously
         static bool loggedOnce = false;
@@ -182,27 +181,19 @@ bool HAL::initCO2Sensor(int rxPin, int txPin, HardwareSerial& serial,
 }
 
 bool HAL::initPMSensor(int rxPin, int txPin) {
-    LOG_I("Initializing PM sensor...");
-    
-    for (int i = 0; i < MAX_INIT_RETRIES; i++) {
-        try {
-            pmSensor.init(rxPin, txPin);
-            
-            // Test the sensor by reading values
-            uint16_t pm25;
-            if (pmSensor.read(pm25)) {
-                LOG_I("PM sensor initialized. Current PM2.5 reading: %u µg/m³", pm25);
-                pmSensorInitialized = true;
-                return true;
-            }
-            
-            LOG_W("PM sensor initialization attempt %d failed, retrying...", i + 1);
-            delay(100);
-        } catch (...) {
-            LOG_E("Exception during PM sensor initialization");
+    pmUartReady = pmSensor.init(rxPin, txPin);
+    if (!pmUartReady) return false;
+
+    // Wait for one active-mode frame without restarting UART1 between bytes.
+    const unsigned long start = millis();
+    while (millis() - start < 3000) {
+        if (pmSensor.poll()) {
+            pmSensorInitialized = true;
+            return true;
         }
+        delay(10);
     }
-    
+    LOG_W("No PMS7003 frame at startup; still listening on UART1");
     return false;
 }
 

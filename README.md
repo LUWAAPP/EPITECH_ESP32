@@ -110,9 +110,9 @@ Acceptance:
 
 ## Stage 06 — `v0.6-pm-uart`
 
-A second UART device, on SoftwareSerial. GPIO 34 is input-only, which is fine for
-a receive-only PMS7003. Reads are bounded by a one-second timeout so a missing
-sensor cannot freeze the loop.
+This historical tag uses SoftwareSerial. On the SenPork IP Box PCB the
+PMS7003 transmits to GPIO 14, not GPIO 34. Use the current `campus` build
+for this shield; it listens on hardware UART1 without driving the data line.
 
 Acceptance:
 
@@ -343,8 +343,14 @@ header using either method, then rebuild and flash again.
 |---|---|---|---|
 | SHT4x or DHT22/DHT11 | SDA 13/SCL 22 or data 13 | `temperature`, `humidity` | `degC`, `%RH` |
 | MH-Z19 or SenseAir S8 | RX 16/TX 17 | `co2` | `ppm` |
-| PMS7003 | RX 34/TX 14 | `pm25` | `ug/m3` |
+| PMS7003 | UART1 RX 14, TX disabled | `pm25` | `ug/m3` |
 | MAX9814 | ADC 35 | `sound_peak_to_peak` | `adc_counts` (not dB) |
+
+On the [SenPork PCB](https://github.com/daquina-io/aqav80/blob/improve-mqtt/SenPorkIPBox_hw/SenPorkIPBox_hw.kicad_pcb#L697-L703),
+PMS7003 TX (pin 9) goes to ESP32 GPIO 14. Sensor RX (pin 7) is not connected.
+Use the sensor's default active mode at 9600 8N1. Look for `PMS7003 online`
+in the serial monitor. If the sensor starts late or stops sending frames,
+the firmware keeps listening and resumes PM sampling without a reboot.
 
 The ESP32 samples about every 2.5 seconds. Every 15 seconds it closes a window
 and publishes **one non-retained QoS 1 message per valid mean** to

@@ -59,6 +59,7 @@ private:
     
     bool tempSensorInitialized;
     bool co2SensorInitialized;
+    bool pmUartReady = false;
     bool pmSensorInitialized;
     bool soundSensorInitialized;
     bool co2SensorVerified;

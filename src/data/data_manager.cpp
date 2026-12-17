@@ -64,11 +64,9 @@ void DataManager::pmSampleCallback() {
     if (instance && instance->hal) {
         uint16_t pm25;
         if (instance->hal->isSensorInitialized(SENSOR_PM)) {
-            if (instance->hal->getPMSensor().readWithRetry(pm25, 3, 200)) {
+            if (instance->hal->getPMSensor().read(pm25)) {
                 instance->pm25Samples.push_back(pm25);
                 LOG_D("PM2.5: %u µg/m³", pm25);
-            } else {
-                LOG_W("PM sensor read failed after retries");
             }
         } else {
             LOG_V("PM sensor not initialized, skipping reading");

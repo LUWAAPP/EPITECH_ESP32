@@ -29,7 +29,7 @@ tools/build-all-tags.sh
 | 3 | `v0.3-i2c` | `Wire` bus scan, SHT40, board pin header | SHT40 on 13/22 | S4 oracle / S5 |
 | 4 | `v0.4-temp-autodetect` | Abstract driver, SHT40/DHT22/DHT11 autodetect | DHT on 13 | S5 |
 | 5 | `v0.5-co2-uart` | `HardwareSerial`, MH-Z19 vs S8, warm-up verification | CO2 on 16/17 | S5 |
-| 6 | `v0.6-pm-uart` | `SoftwareSerial`, PMS7003 frames, read timeout | PMS on 34/14 | S5 |
+| 6 | `v0.6-pm-uart` | `SoftwareSerial`, PMS7003 frames, read timeout | Historical wiring; see stage 15 for SenPork | S5 |
 | 7 | `v0.7-hal` | HAL facade, status bitmap, init retries | all four | **S5 v0.1 met** |
 | 8 | `v0.8-arduinojson` | `DynamicJsonDocument` sizing, nesting, round-trip, truncation | none | S6+7 |
 | 9 | `v0.9-scheduler` | TaskScheduler windows, averaging, frame on serial | all four | S6+7 |
@@ -39,6 +39,9 @@ tools/build-all-tags.sh
 | 13 | `v0.13-reliability` | NTP `t`, LWT, watchdog, frozen-value flag | | S11/S12 |
 | 14 | `v1.0-ota` | RSA-2048 signing, `cmd/ota`, verify, rollback | | S12 capstone |
 | 15 | `v1.1-campus` | `pio run -e campus`: MQTT/TLS, five physical series, UTC window ends | all four + Wi-Fi | Module 3 |
+
+For the SenPork IP Box use the updated `campus` build on `main`, not the
+original `v1.1-campus` tag. UART1 receives PMS7003 frames on GPIO 14 only.
 
 ## Session contract
 
